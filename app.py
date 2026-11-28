@@ -55,7 +55,7 @@ st.write(
     "\n\n"
     "During this period, mammals went through an unprecedented wave of extinction "
     "which unusually affected large species more than smaller ones. This phenomenon "
-    "of size based extinction coincides with early human migration patterns and is "
+    "of size-based extinction coincides with early human migration patterns and is "
     "largely attributed to the rise of early hominin species [1].\n\n"
     "This analysis aims to measure and visualize which traits have been "
     "correlated with extinction in prehistoric and historic times, "
@@ -81,8 +81,22 @@ st.sidebar.write(f"{len(df)} species, {df['is_extinct'].sum()} extinct")
 
 # ---- 1. Who went extinct? --------------------------------------------------
 st.header("1. Who went extinct?")
-st.write("Prehistoric extinctions hit large animals; extinctions since 1500 "
-         "hit mostly small, island species.")
+st.write(
+    "Throughout the history of the human species, extinction which was specifically caused "
+    "by humans came in three waves [2]. The first wave occurred while humans were "
+    "still hunter-gatherers, and mainly affected megafauna as human populations migrated "
+    "into Eurasia, the Americas, and Oceania. Animals with larger body mass such as mammoths, "
+    "ground sloths, and giant kangaroos whose adults previously had little to no natural "
+    "predators were particularly vulnerable to these new human settlers who were able to use "
+    "projectile weapons and cooperation to hunt even megafauna weighing several tons.\n\n"
+    "The second wave was caused by island settlers who caused the extinction of local "
+    "megafauna such as giant lemurs through hunting and habitat destruction."
+    "\n\nThe third wave began around the year 1500 CE and is currently still ongoing. "
+    "It was caused by the rapid growth of the human population paired with increased resource "
+    "consumption and globalization. It primarily affected species with smaller mass.\n\n"
+    "The violin plot clearly illustrates this information, with the geometric mean being 48 kg "
+    "for (land) animals extinct prehistorically and 674 grams for historically extinct animals."
+)
 highlight = HOMININS if show_hominins else None
 show(plot_mass_violin(df, highlight=highlight))
 
@@ -122,14 +136,17 @@ st.markdown(
     "1. Smith, F. A., Elliott Smith, R. E., Lyons, S. K., & Payne, J. L. "
     "(2018). Body size downgrading of mammals over the late Quaternary. "
     "*Science*, 360, 310–313. https://doi.org/10.1126/science.aao5987\n"
-    "2. Faurby, S. et al. (2018). PHYLACINE 1.2: The Phylogenetic Atlas of "
-    "Mammal Macroecology. *Ecology*, 99, 2626.\n"
+    "2. Johnson, C. N. *Past and future decline and extinction of "
+    "species*. The Royal Society. https://royalsociety.org/news-resources/"
+    "projects/biodiversity/decline-and-extinction/\n"
     "3. Martin, P. S. (1967). Prehistoric overkill. In P. S. Martin & "
     "H. E. Wright (Eds.), *Pleistocene Extinctions: The Search for a "
     "Cause*. Yale University Press.\n"
-    "4. Owen-Smith, N. (1988). *Megaherbivores: The Influence of Very "
+    "4. Owen-Smith, R. N. (1988). *Megaherbivores: The Influence of Very "
     "Large Body Size on Ecology*. Cambridge University Press.\n"
     "5. Pineda-Munoz, S. & Alroy, J. (2014). Dietary characterization of "
     "terrestrial mammals. *Proceedings of the Royal Society B*, 281, "
-    "20141173. https://doi.org/10.1098/rspb.2014.1173"
+    "20141173. https://doi.org/10.1098/rspb.2014.1173\n"
+    "6. Faurby, S. et al. (2018). PHYLACINE 1.2: The Phylogenetic Atlas of "
+    "Mammal Macroecology. *Ecology*, 99, 2626."
 )
