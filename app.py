@@ -52,10 +52,15 @@ st.set_page_config(page_title="Human Impact on Mammal Extinctions", layout="cent
 st.title("Human Impact on Mammal Extinctions Since the Last Interglacial Period")
 st.write(
     "Over the last ~130,000 years, 353 of 5,831 known mammal species went extinct. "
-    "This analysis aims to visualize which species have been more affected.\n\n"
-    "Data used for the project is from PHYLACINE 1.2.1 (Faurby et al., 2018), which "
-    "contains trait characteristics covering all known mammalian species since the "
-    "last interglacial period which began around 130,000 years ago."
+    "\n\n"
+    "During this period, mammals went through an unprecedented wave of extinction "
+    "which unusually affected large species more than smaller ones. This phenomenon "
+    "of size based extinction coincides with early human migration patterns and is "
+    "largely attributed to the rise of early hominin species [1].\n\n"
+    "This analysis aims to measure and visualize which traits have been "
+    "correlated with extinction in prehistoric and historic times, "
+    "utilizing the dataset PHYLACINE 1.2.1 (Faurby et al., 2018), which contains "
+    "the traits of all known mammal species since the last interglacial period."
 )
 
 # ---- Load data -------------------------------------------------------------
@@ -110,3 +115,21 @@ show(plot_anomaly(anomaly, f"Observed vs size-expected extinctions by "
                   f"{choice.lower()}", ylabel=""))
 with st.expander("Show the table"):
     st.dataframe(anomaly.round(1))
+
+# ---- Sources ---------------------------------------------------------------
+st.header("Sources")
+st.markdown(
+    "1. Smith, F. A., Elliott Smith, R. E., Lyons, S. K., & Payne, J. L. "
+    "(2018). Body size downgrading of mammals over the late Quaternary. "
+    "*Science*, 360, 310–313. https://doi.org/10.1126/science.aao5987\n"
+    "2. Faurby, S. et al. (2018). PHYLACINE 1.2: The Phylogenetic Atlas of "
+    "Mammal Macroecology. *Ecology*, 99, 2626.\n"
+    "3. Martin, P. S. (1967). Prehistoric overkill. In P. S. Martin & "
+    "H. E. Wright (Eds.), *Pleistocene Extinctions: The Search for a "
+    "Cause*. Yale University Press.\n"
+    "4. Owen-Smith, N. (1988). *Megaherbivores: The Influence of Very "
+    "Large Body Size on Ecology*. Cambridge University Press.\n"
+    "5. Pineda-Munoz, S. & Alroy, J. (2014). Dietary characterization of "
+    "terrestrial mammals. *Proceedings of the Royal Society B*, 281, "
+    "20141173. https://doi.org/10.1098/rspb.2014.1173"
+)
