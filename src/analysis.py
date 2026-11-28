@@ -1,8 +1,12 @@
 """Compute characteristics of extinct species from the cleaned trait table."""
 
 import numpy as np
+import pandas as pd
 from scipy import stats
 
+from src.loading import MASS_LABELS
+
+THREATENED_CODES = ["CR", "EN", "VU"]
 
 def extinction_rate(df, group_col):
     """Count species, extinct species and extinction rate per group.
@@ -149,3 +153,56 @@ def count_table(df, row_col, col_col):
     return df.pivot_table(index=row_col, columns=col_col,
                           values="is_extinct", aggfunc="size",
                           observed=True, fill_value=0)
+
+
+def fauna_by_period(df):
+    """Stack the species alive at four points in time into one table.
+
+    First period: all species known from the last ~130,000 years. 1500 CE:
+    without species extinct before 1500 (EP). Today: without any extinct
+    species. Future: a scenario in which today's threatened species
+    (CR, EN, VU) are lost.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Cleaned trait table from clean_traits().
+
+    Returns
+    -------
+    pandas.DataFrame
+        The selected species for each period, one below the other, with
+        an extra "period" column naming the point in time.
+    """
+    status = df["IUCN.Status.1.2"]
+    alive_today = ~df["is_extinct"]
+    periods = {
+        "All species\n(since ~130,000 years ago)": df,
+        "1500 CE": df[status != "EP"],
+        "Today": df[alive_today],
+        "Future?\n(threatened lost)":
+            df[alive_today & ~status.isin(THREATENED_CODES)],
+    }
+    parts = [species.assign(period=name) for name, species in periods.items()]
+    return pd.concat(parts, ignore_index=True)
+
+
+def share_remaining(fauna):
+    """Share of each size class still present at each point in time.
+
+    Parameters
+    ----------
+    fauna : pandas.DataFrame
+        Output of fauna_by_period().
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per period, one column per mass bin. Values are the
+        number of species relative to the first period (1.0 = 100%).
+    """
+    counts = fauna.pivot_table(index="period", columns="mass_bin",
+                               values="log_mass", aggfunc="size",
+                               observed=True, sort=False)
+    counts = counts.reindex(columns=MASS_LABELS)
+    return counts / counts.iloc[0]

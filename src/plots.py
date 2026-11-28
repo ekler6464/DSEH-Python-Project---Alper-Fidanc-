@@ -15,6 +15,7 @@ MASS_TICK_LABELS = ["1 g", "10 g", "100 g", "1 kg", "10 kg",
 DIET_ORDER = ["Herbivore", "Carnivore", "Invertivore", "Generalist"]
 MORE_COLOR = "#ec4647"    # red: more extinctions than expected
 FEWER_COLOR = "#257de0"   # blue: fewer extinctions than expected
+SIZE_COLORS = ["#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08306b"]
 
 
 def plot_rate_bars(rates, title, xlabel):
@@ -281,6 +282,49 @@ def plot_mass_trend(table, result, title):
     ax.set_xlabel("Body mass (log scale)")
     ax.set_ylabel("Share of species extinct")
     ax.grid(color="#e0e0e0")
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+
+    fig.tight_layout()
+    return fig
+
+
+def plot_share_remaining(share,
+                         title="The bigger the size class, the more of it was lost"):
+    """Line chart of the share of species remaining per size class.
+
+    Parameters
+    ----------
+    share : pandas.DataFrame
+        Output of share_remaining().
+    title : str, optional
+        Chart title.
+
+    Returns
+    -------
+    matplotlib.figure.Figure
+        The finished chart.
+    """
+    fig, ax = plt.subplots(figsize=(8.5, 5))
+    x = range(len(share))
+    for size_class, color in zip(share.columns, SIZE_COLORS):
+        ax.plot(x, share[size_class], marker="o", linewidth=2.5,
+                color=color, label=size_class)
+        last = share[size_class].iloc[-1]
+        ax.annotate(f"{size_class}: {last:.0%}", (len(share) - 1, last),
+                    xytext=(8, 0), textcoords="offset points",
+                    va="center", fontsize=9)
+
+    ax.set_xticks(list(x))
+    ax.set_xticklabels(share.index)
+    ax.set_xlim(-0.2, len(share) - 0.1)
+    ax.yaxis.set_major_formatter(mtick.PercentFormatter(1.0))
+    ax.set_ylim(0, 1.05)
+    ax.legend(title="Body mass", frameon=False, loc="lower left")
+
+    ax.set_title(title)
+    ax.set_ylabel("Species remaining")
+    ax.grid(axis="y", color="#e0e0e0")
     ax.set_axisbelow(True)
     ax.spines[["top", "right"]].set_visible(False)
 
