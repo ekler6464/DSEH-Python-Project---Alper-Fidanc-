@@ -4,11 +4,13 @@ import matplotlib.pyplot as plt
 import streamlit as st
 
 from src.analysis import (anomaly_by_group, count_table, extinction_rate,
-                          mass_trend, rate_table)
+                          fauna_by_period, mass_trend, rate_table,
+                          share_remaining)
 from src.download import download_traits
 from src.loading import clean_traits, land_mammals, load_traits
 from src.plots import (plot_anomaly, plot_mass_trend, plot_mass_violin,
-                       plot_rate_bars, plot_rate_heatmap)
+                       plot_rate_bars, plot_rate_heatmap,
+                       plot_share_remaining)
 
 ANOMALY_GROUPS = {
     "Mammal order": "Order.1.2",
@@ -104,6 +106,10 @@ show(plot_mass_violin(df, highlight=highlight))
 st.header("2. The bigger the animal, the higher the risk")
 show(plot_rate_bars(extinction_rate(df, "mass_bin"),
                     "Extinction rate by body size", "Body mass"))
+show(plot_share_remaining(share_remaining(fauna_by_period(df))))
+st.caption("Each line starts at 100% of the species in that size class. "
+           "The points are not evenly spaced in time, and the last one is "
+           "a scenario, not a prediction.")
 
 table, result = mass_trend(df, min_species=min_species)
 show(plot_mass_trend(table, result,
