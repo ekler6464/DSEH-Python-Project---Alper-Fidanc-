@@ -50,6 +50,26 @@ def plot_rate_bars(rates, title, xlabel):
     return fig
 
 
+def format_mass(grams):
+    """Format a mass in grams as a short readable text.
+
+    Parameters
+    ----------
+    grams : float
+        Mass in grams.
+
+    Returns
+    -------
+    str
+        For example "95 g", "48 kg" or "2.5 t".
+    """
+    if grams >= 1_000_000:
+        return f"{grams / 1_000_000:.1f} t"
+    if grams >= 1_000:
+        return f"{grams / 1_000:.0f} kg"
+    return f"{grams:.0f} g"
+
+
 def plot_mass_violin(df, title="Body mass of mammals by extinction status",
                      highlight=None):
     """Violin plot of body mass distribution for each extinction status group.
@@ -92,8 +112,10 @@ def plot_mass_violin(df, title="Body mass of mammals by extinction status",
                         fontsize=9)
 
     counts = df["status_group"].value_counts()
+    geo_means = 10 ** df.groupby("status_group")["log_mass"].mean()
     ax.set_xticks(range(len(STATUS_ORDER)))
-    ax.set_xticklabels([f"{group}\n(n = {counts[group]})"
+    ax.set_xticklabels([f"{group}\n(n = {counts[group]})\n"
+                        f"geom. mean {format_mass(geo_means[group])}"
                         for group in STATUS_ORDER])
     ax.set_yticks(MASS_TICKS)
     ax.set_yticklabels(MASS_TICK_LABELS)
