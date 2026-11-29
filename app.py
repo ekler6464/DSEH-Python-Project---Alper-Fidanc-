@@ -81,6 +81,26 @@ show_hominins = st.sidebar.checkbox("Highlight human species", value=True)
 df = land_mammals(all_species) if land_only else all_species
 st.sidebar.write(f"{len(df)} species, {df['is_extinct'].sum()} extinct")
 
+# ---- Overview --------------------------------------------------------------
+st.header("An overview of the data")
+
+col1, col2, col3 = st.columns(3)
+col1.metric("Species", len(df))
+col2.metric("Extinct", int(df["is_extinct"].sum()))
+col3.metric("Megafauna (≥ 45 kg)", int((df["Mass.g"] >= 45_000).sum()))
+
+col1, col2 = st.columns(2)
+col1.bar_chart(df["status_group"].value_counts(), horizontal=True)
+col2.bar_chart(df["diet_type"].value_counts(), horizontal=True)
+st.bar_chart(df["mass_bin"].value_counts(sort=False),
+             horizontal=True, sort=False)
+
+fig, ax = plt.subplots()
+ax.hist(df["log_mass"], bins=30)
+ax.set_xlabel("Body mass (log10 grams)")
+ax.set_ylabel("Number of species")
+show(fig)
+
 # ---- 1. Who went extinct? --------------------------------------------------
 st.header("1. Who went extinct?")
 st.write(
