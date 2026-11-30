@@ -11,32 +11,6 @@ MASS_TICK_LABELS = ["1 g", "10 g", "100 g", "1 kg", "10 kg",
                     "100 kg", "1 t", "10 t", "100 t"]
 
 
-def plot_rate_bars(rates, title, xlabel):
-    """Bar chart of extinction rate per group.
-
-    Parameters
-    ----------
-    rates : pandas.DataFrame
-        Output of extinction_rate(): one row per group, with a "rate" column.
-    title : str
-        Chart title.
-    xlabel : str
-        Label of the x-axis (what the groups are).
-
-    Returns
-    -------
-    matplotlib.figure.Figure
-        The finished chart.
-    """
-    fig, ax = plt.subplots()
-    ax.bar(rates.index.astype(str), rates["rate"])
-    ax.yaxis.set_major_formatter(mtick.PercentFormatter(1.0))
-    ax.set_title(title)
-    ax.set_xlabel(xlabel)
-    ax.set_ylabel("Share of species extinct")
-    return fig
-
-
 def format_mass(grams):
     """Format a mass in grams as a short readable text.
 
