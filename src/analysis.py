@@ -2,7 +2,6 @@
 
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 from src.loading import MASS_LABELS
 
@@ -105,10 +104,7 @@ def anomaly_by_group(df, group_col="Order.1.2", min_species=20):
 
 
 def mass_trend(df, step=0.5, min_species=10):
-    """Fit a straight line to extinction rate against log10 body mass.
-
-    Species are grouped into log-mass steps of width `step`; the
-    extinction rate of each step is regressed on the step's log mass.
+    """Extinction rate for narrow steps of log10 body mass.
 
     Parameters
     ----------
@@ -121,16 +117,13 @@ def mass_trend(df, step=0.5, min_species=10):
 
     Returns
     -------
-    tuple
-        (table of steps with n_species and rate,
-         scipy LinregressResult with slope, intercept, rvalue, pvalue)
+    pandas.DataFrame
+        One row per log-mass step, with n_species and rate.
     """
     steps = np.floor(df["log_mass"] / step) * step
     table = df.groupby(steps)["is_extinct"].agg(n_species="size",
                                                 rate="mean")
-    table = table[table["n_species"] >= min_species]
-    result = stats.linregress(table.index, table["rate"])
-    return table, result
+    return table[table["n_species"] >= min_species]
 
 
 def count_table(df, row_col, col_col):
