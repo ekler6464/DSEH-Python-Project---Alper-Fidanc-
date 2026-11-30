@@ -29,8 +29,9 @@ def anomaly_by_group(df, group_col="Order.1.2", min_species=20):
     Returns
     -------
     pandas.DataFrame
-        One row per group with n_species, observed, expected and
-        difference (observed - expected), sorted by difference.
+        One row per group with n_species, observed, expected,
+        difference (observed - expected) and ratio (observed / expected),
+        sorted by difference.
     """
     expected_prob = df.groupby("mass_bin", observed=True)[
         "is_extinct"].transform("mean")
@@ -41,6 +42,7 @@ def anomaly_by_group(df, group_col="Order.1.2", min_species=20):
         expected=("expected", "sum"),
     )
     result["difference"] = result["observed"] - result["expected"]
+    result["ratio"] = result["observed"] / result["expected"]
     result = result[result["n_species"] >= min_species]
     return result.sort_values("difference", ascending=False)
 
