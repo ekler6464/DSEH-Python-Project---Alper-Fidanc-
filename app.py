@@ -4,12 +4,12 @@ import matplotlib.pyplot as plt
 import streamlit as st
 
 from src.analysis import (anomaly_by_group, count_table,
-                          fauna_by_period, mass_trend, rate_table,
-                          share_remaining)
+                          mass_trend, rate_table,
+                          geo_mean_mass, share_remaining)
 from src.download import download_traits
 from src.loading import clean_traits, land_mammals, load_traits
 from src.plots import (MASS_TICK_LABELS, MASS_TICKS, plot_anomaly,
-                       plot_mass_trend, plot_mass_violin,
+                       plot_mass_trend, plot_mass_violin, format_mass,
                        plot_rate_heatmap, plot_share_remaining)
 
 ANOMALY_GROUPS = {
@@ -97,6 +97,7 @@ hist_ax.set_ylabel("Number of species")
 show(hist_fig)
 
 # ---- 1. Who went extinct? --------------------------------------------------
+geo_means = geo_mean_mass(df)
 st.header("1. Who went extinct?")
 st.write(
     "Throughout the history of the human species, extinction which was specifically caused "
@@ -107,27 +108,41 @@ st.write(
     "predators were particularly vulnerable to these new human settlers who were able to use "
     "projectile weapons and cooperation to hunt even megafauna weighing several tons.\n\n"
     "The second wave was caused by island settlers who caused the extinction of local "
-    "megafauna such as giant lemurs through hunting and habitat destruction."
+    "megafauna such as giant lemurs through hunting and habitat destruction.\n\n"
+    "Taking this information into account, marine mammals have been excluded from the plots "
+    "by default, but can be included by unselecting the (Land mammals only) sidebar option."
     "\n\nThe third wave began around the year 1500 CE and is currently still ongoing. "
     "It was caused by the rapid growth of the human population paired with increased resource "
-    "consumption and globalization. It primarily affected species with smaller mass.\n\n"
-    "The violin plot clearly illustrates this information, with the geometric mean being 48 kg "
-    "for (land) animals extinct prehistorically and 674 grams for historically extinct animals."
+    "consumption and globalization. It primarily affected species with smaller mass. This third "
+    "wave of extinction is classified as Historically Extinct in the PHYLACINE dataset.\n\n"
+    "The violin plot below clearly illustrates this, with the geometric mean being "
+    f"{format_mass(geo_means["Prehistoric Extinct"])} for animals extinct prehistorically and "
+    f"{format_mass(geo_means["Historically Extinct"])} for historically extinct animals."
 )
-show(plot_mass_violin(df))
+show(plot_mass_violin(df, geo_means))
 
 # ---- 2. Size matters -------------------------------------------------------
-st.header("2. The bigger the animal, the higher the risk")
+st.header("2. Does extinction risk increase with mass?")
 
-show(plot_share_remaining(share_remaining(fauna_by_period(df))))
-st.caption("Each line starts at 100% of the species in that size class. "
-           "The points are not evenly spaced in time, and the last one is "
-           "a scenario, not a prediction.")
+st.write("The scatter plot below shows the share of extinct species belonging to each "
+         "log-mass step. The log scale was used for most plots because it results in a "
+         "more normal distribution compared to the regular mass values which would be "
+         "heavily right-skewed, making the plots unreadable."
+)
 
-step = st.slider("Width of each body-mass step (log10)", 0.1, 1.0, 0.5, 0.1)
+step = st.slider("", 0.1, 1.0, 0.5, 0.1)
+st.caption("Width of each body-mass step (log10). "
+           f"Each dot is a body-mass step of about x{10 ** step:.1f} in mass.")
 table = mass_trend(df, step=step, min_species=min_species)
 show(plot_mass_trend(table, "Extinction rate by body mass"))
-st.caption(f"Each dot is a body-mass step of about x{10 ** step:.1f} in mass.")
+
+st.write("The plot below visualizes the percentage of species lost throughout time, "
+         "with each line representing a different weight bin. The final time period "
+         "is a hypothetical scenario where all currently threatened species became extinct. "
+         "It must be taken into consideration that the lines are not evenly spaced in time."
+)
+show(plot_share_remaining(share_remaining(df),
+                          "Species with larger mass became extinct more often"))
 
 # ---- 3. Size or diet? ------------------------------------------------------
 st.header("3. Is it size, or what they ate?")
