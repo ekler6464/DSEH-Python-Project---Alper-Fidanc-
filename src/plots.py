@@ -31,13 +31,15 @@ def format_mass(grams):
     return f"{grams:.0f} g"
 
 
-def plot_mass_violin(df, title="Body mass of mammals by extinction status"):
+def plot_mass_violin(df, geo_means, title="Body mass of mammals by extinction status"):
     """Violin plot of body mass for each extinction status group.
 
     Parameters
     ----------
     df : pandas.DataFrame
         Cleaned trait table from clean_traits().
+    geo_means : pandas.Series
+        Output of geo_mean_mass(): geometric mean mass per status group.
     title : str, optional
         Chart title.
 
@@ -51,7 +53,6 @@ def plot_mass_violin(df, title="Body mass of mammals by extinction status"):
                    order=STATUS_ORDER, cut=0, ax=ax)
 
     counts = df["status_group"].value_counts()
-    geo_means = 10 ** df.groupby("status_group")["log_mass"].mean()
     ax.set_xticks(range(len(STATUS_ORDER)))
     ax.set_xticklabels([f"{group}\n(n = {counts[group]})\n"
                         f"geom. mean {format_mass(geo_means[group])}"
@@ -156,15 +157,14 @@ def plot_mass_trend(table, title):
     return fig
 
 
-def plot_share_remaining(share,
-                         title="The bigger the size class, the more of it was lost"):
+def plot_share_remaining(share, title):
     """Line chart of the share of species remaining per size class.
 
     Parameters
     ----------
     share : pandas.DataFrame
         Output of share_remaining().
-    title : str, optional
+    title : str
         Chart title.
 
     Returns
