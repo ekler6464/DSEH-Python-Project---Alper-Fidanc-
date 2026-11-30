@@ -3,13 +3,13 @@
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from src.analysis import (anomaly_by_group, count_table, extinction_rate,
+from src.analysis import (anomaly_by_group, count_table,
                           fauna_by_period, mass_trend, rate_table,
                           share_remaining)
 from src.download import download_traits
 from src.loading import clean_traits, land_mammals, load_traits
 from src.plots import (MASS_TICK_LABELS, MASS_TICKS, plot_anomaly,
-                       plot_mass_trend, plot_mass_violin, plot_rate_bars,
+                       plot_mass_trend, plot_mass_violin,
                        plot_rate_heatmap, plot_share_remaining)
 
 ANOMALY_GROUPS = {
@@ -88,19 +88,19 @@ col2.bar_chart(df["diet_type"].value_counts(), horizontal=True)
 st.bar_chart(df["mass_bin"].value_counts(sort=False),
              horizontal=True, sort=False)
 
-fig, ax = plt.subplots()
-ax.hist(df["log_mass"], bins=30)
-ax.set_xticks(MASS_TICKS)
-ax.set_xticklabels(MASS_TICK_LABELS)
-ax.set_xlabel("Body mass (log scale)")
-ax.set_ylabel("Number of species")
-show(fig)
+hist_fig, hist_ax = plt.subplots()
+hist_ax.hist(df["log_mass"], bins=30)
+hist_ax.set_xticks(MASS_TICKS)
+hist_ax.set_xticklabels(MASS_TICK_LABELS)
+hist_ax.set_xlabel("Body mass (log scale)")
+hist_ax.set_ylabel("Number of species")
+show(hist_fig)
 
 # ---- 1. Who went extinct? --------------------------------------------------
 st.header("1. Who went extinct?")
 st.write(
     "Throughout the history of the human species, extinction which was specifically caused "
-    "by humans came in three waves [2]. The first wave occurred while humans were "
+    "by us came in three waves [2]. The first wave occurred while humans were "
     "still hunter-gatherers, and mainly affected megafauna as human populations migrated "
     "into Eurasia, the Americas, and Australia. Animals with larger body mass such as mammoths, "
     "ground sloths, and giant kangaroos whose adults previously had little to no natural "
@@ -118,16 +118,16 @@ show(plot_mass_violin(df))
 
 # ---- 2. Size matters -------------------------------------------------------
 st.header("2. The bigger the animal, the higher the risk")
-show(plot_rate_bars(extinction_rate(df, "mass_bin"),
-                    "Extinction rate by body size", "Body mass"))
+
 show(plot_share_remaining(share_remaining(fauna_by_period(df))))
 st.caption("Each line starts at 100% of the species in that size class. "
            "The points are not evenly spaced in time, and the last one is "
            "a scenario, not a prediction.")
 
-table = mass_trend(df, min_species=min_species)
+step = st.slider("Width of each body-mass step (log10)", 0.1, 1.0, 0.5, 0.1)
+table = mass_trend(df, step=step, min_species=min_species)
 show(plot_mass_trend(table, "Extinction rate by body mass"))
-st.caption("Each dot is a body-mass step (about x3 in mass).")
+st.caption(f"Each dot is a body-mass step of about x{10 ** step:.1f} in mass.")
 
 # ---- 3. Size or diet? ------------------------------------------------------
 st.header("3. Is it size, or what they ate?")
