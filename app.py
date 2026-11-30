@@ -8,20 +8,14 @@ from src.analysis import (anomaly_by_group, count_table, extinction_rate,
                           share_remaining)
 from src.download import download_traits
 from src.loading import clean_traits, land_mammals, load_traits
-from src.plots import (plot_anomaly, plot_mass_trend, plot_mass_violin,
-                       plot_rate_bars, plot_rate_heatmap,
-                       plot_share_remaining)
+from src.plots import (MASS_TICK_LABELS, MASS_TICKS, plot_anomaly,
+                       plot_mass_trend, plot_mass_violin, plot_rate_bars,
+                       plot_rate_heatmap, plot_share_remaining)
 
 ANOMALY_GROUPS = {
     "Mammal order": "Order.1.2",
     "Island status": "Island.Endemicity",
     "Diet": "diet_type",
-}
-
-HOMININS = {
-    "Homo_neanderthalensis": "Neanderthals & Denisovans",
-    "Homo_floresiensis": "H. floresiensis",
-    "Homo_sapiens": "H. sapiens (us)",
 }
 
 
@@ -76,7 +70,6 @@ except (RuntimeError, FileNotFoundError) as error:
 st.sidebar.header("Options")
 land_only = st.sidebar.checkbox("Land mammals only", value=True)
 min_species = st.sidebar.slider("Minimum species per group", 5, 50, 10, 5)
-show_hominins = st.sidebar.checkbox("Highlight human species", value=True)
 
 df = land_mammals(all_species) if land_only else all_species
 st.sidebar.write(f"{len(df)} species, {df['is_extinct'].sum()} extinct")
@@ -97,7 +90,9 @@ st.bar_chart(df["mass_bin"].value_counts(sort=False),
 
 fig, ax = plt.subplots()
 ax.hist(df["log_mass"], bins=30)
-ax.set_xlabel("Body mass (log10 grams)")
+ax.set_xticks(MASS_TICKS)
+ax.set_xticklabels(MASS_TICK_LABELS)
+ax.set_xlabel("Body mass (log scale)")
 ax.set_ylabel("Number of species")
 show(fig)
 
@@ -107,7 +102,7 @@ st.write(
     "Throughout the history of the human species, extinction which was specifically caused "
     "by humans came in three waves [2]. The first wave occurred while humans were "
     "still hunter-gatherers, and mainly affected megafauna as human populations migrated "
-    "into Eurasia, the Americas, and Oceania. Animals with larger body mass such as mammoths, "
+    "into Eurasia, the Americas, and Australia. Animals with larger body mass such as mammoths, "
     "ground sloths, and giant kangaroos whose adults previously had little to no natural "
     "predators were particularly vulnerable to these new human settlers who were able to use "
     "projectile weapons and cooperation to hunt even megafauna weighing several tons.\n\n"
@@ -119,8 +114,7 @@ st.write(
     "The violin plot clearly illustrates this information, with the geometric mean being 48 kg "
     "for (land) animals extinct prehistorically and 674 grams for historically extinct animals."
 )
-highlight = HOMININS if show_hominins else None
-show(plot_mass_violin(df, highlight=highlight))
+show(plot_mass_violin(df))
 
 # ---- 2. Size matters -------------------------------------------------------
 st.header("2. The bigger the animal, the higher the risk")
@@ -131,20 +125,17 @@ st.caption("Each line starts at 100% of the species in that size class. "
            "The points are not evenly spaced in time, and the last one is "
            "a scenario, not a prediction.")
 
-table, result = mass_trend(df, min_species=min_species)
-show(plot_mass_trend(table, result,
-                     "Linear trend of extinction rate with body mass"))
-st.caption("Each dot is a body-mass step (about x3 in mass); dot size shows "
-           "the number of species. The straight line cannot follow the "
-           "S-shaped pattern, so it is a rough summary.")
+table = mass_trend(df, min_species=min_species)
+show(plot_mass_trend(table, "Extinction rate by body mass"))
+st.caption("Each dot is a body-mass step (about x3 in mass).")
 
 # ---- 3. Size or diet? ------------------------------------------------------
 st.header("3. Is it size, or what they ate?")
 grid = rate_table(df, "mass_bin", "diet_type", min_species=min_species)
 counts = count_table(df, "mass_bin", "diet_type")
 show(plot_rate_heatmap(grid, counts, "Extinction rate by body mass and diet"))
-st.caption(f"Grey cells: fewer than {min_species} species. Diet type = main "
-           "food source if it makes up more than 50% of the diet.")
+st.caption(f"Blank cells: fewer than {min_species} species. Diet type = "
+           "main food source if it makes up more than 50% of the diet.")
 
 # ---- 4. Unexpected losses --------------------------------------------------
 st.header("4. Who lost more than their size explains?")
