@@ -3,8 +3,6 @@
 import numpy as np
 import pandas as pd
 
-THREATENED_CODES = ["CR", "EN", "VU"]
-
 
 def anomaly_by_group(df, group_col="Order.1.2", min_species=20):
     """Compare observed and size-expected extinctions per group.
@@ -92,45 +90,8 @@ def count_table(df, row_col, col_col):
                           observed=True, fill_value=0)
 
 
-def fauna_by_period(df):
-    """Stack the species alive at four points in time into one table.
-
-    First period: all species known from the last ~130,000 years. 1500 CE:
-    without species extinct before 1500 (EP). Today: without any extinct
-    species. Future: a scenario in which today's threatened species
-    (CR, EN, VU) are lost.
-
-    Parameters
-    ----------
-    df : pandas.DataFrame
-        Cleaned trait table from clean_traits().
-
-    Returns
-    -------
-    pandas.DataFrame
-        The selected species for each period, one below the other, with
-        an extra "period" column naming the point in time.
-    """
-    status = df["IUCN.Status.1.2"]
-    alive_today = ~df["is_extinct"]
-    periods = {
-        "All species\n(since ~130,000 years ago)": df,
-        "1500 CE": df[status != "EP"],
-        "Today": df[alive_today],
-        "Future?\n(threatened lost)":
-            df[alive_today & ~status.isin(THREATENED_CODES)],
-    }
-    parts = [species.assign(period=name) for name, species in periods.items()]
-    return pd.concat(parts, ignore_index=True)
-
-
 def share_remaining(df):
     """Share of each size class still present at four points in time.
-
-    First period: all species known from the last ~130,000 years. 1500 CE:
-    without species extinct before 1500. Today: without any extinct
-    species. Future: a scenario in which today's threatened species
-    are lost.
 
     "First period" is all known mammals from the last 130_000 years.
     "1500 CE" excludes species which were extinct prehistorically.
@@ -159,7 +120,7 @@ def share_remaining(df):
     counts = pd.DataFrame([all_species, in_1500, today, future],
                           index=["All species\n(since ~130,000 years ago)",
                                  "1500 CE", "Today",
-                                 "Future?\n(threatened lost)"])
+                                 "Future?\n(threatened species extinct)"])
     return counts / all_species
 
 
@@ -189,3 +150,19 @@ def rate_table(df, row_col, col_col, min_species=10):
                            values="is_extinct", aggfunc="mean",
                            observed=True)
     return rates.where(count_table(df, row_col, col_col) >= min_species)
+
+
+def geo_mean_mass(df):
+    """Geometric mean body mass (in grams) per extinction status group.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Cleaned trait table from clean_traits().
+
+    Returns
+    -------
+    pandas.Series
+        One value per status group, in grams.
+    """
+    return 10 ** df.groupby("status_group")["log_mass"].mean()

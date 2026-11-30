@@ -32,7 +32,7 @@ def load_traits(path=FILE_PATH):
 
     Parameters
     ----------
-    path: str, optional
+    path : str, optional
         Location of the CSV file. Defaults to data/Trait_data.csv.
 
     Returns
@@ -91,7 +91,7 @@ def clean_traits(df):
 
     Parameters
     ----------
-    df: pandas.DataFrame
+    df : pandas.DataFrame
         the raw trait table returned by load_traits()
 
     Returns
