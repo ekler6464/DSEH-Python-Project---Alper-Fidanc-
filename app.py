@@ -3,13 +3,12 @@
 import matplotlib.pyplot as plt
 import streamlit as st
 
-from src.analysis import (anomaly_by_group, count_table,
-                          mass_trend, rate_table,
-                          geo_mean_mass, share_remaining)
+from src.analysis import (anomaly_by_group, count_table, geo_mean_mass,
+                          mass_trend, rate_table, share_remaining)
 from src.download import download_traits
 from src.loading import clean_traits, land_mammals, load_traits
-from src.plots import (MASS_TICK_LABELS, MASS_TICKS, plot_anomaly,
-                       plot_mass_trend, plot_mass_violin, format_mass,
+from src.plots import (MASS_TICK_LABELS, MASS_TICKS, format_mass,
+                       plot_anomaly, plot_mass_trend, plot_mass_violin,
                        plot_rate_heatmap, plot_share_remaining)
 
 ANOMALY_GROUPS = {
@@ -116,8 +115,8 @@ st.write(
     "consumption and globalization. It primarily affected species with smaller mass. This third "
     "wave of extinction is classified as Historically Extinct in the PHYLACINE dataset.\n\n"
     "The violin plot below clearly illustrates this, with the geometric mean being "
-    f"{format_mass(geo_means["Prehistoric Extinct"])} for animals extinct prehistorically and "
-    f"{format_mass(geo_means["Historically Extinct"])} for historically extinct animals."
+    f"{format_mass(geo_means['Prehistoric Extinct'])} for animals extinct prehistorically and "
+    f"{format_mass(geo_means['Historically Extinct'])} for historically extinct animals."
 )
 show(plot_mass_violin(df, geo_means))
 
@@ -145,15 +144,42 @@ show(plot_share_remaining(share_remaining(df),
                           "Species with larger mass became extinct more often"))
 
 # ---- 3. Size or diet? ------------------------------------------------------
-st.header("3. Is it size, or what they ate?")
+st.header("3. Is extinction related to size, or diet?")
+st.write("One might expect that animals who competed with early humans for the same resources "
+         "became extinct more often than ones whose diets differed from humans'. The heatmap "
+         "given below suggests otherwise, showing that the extinction rates for carnivores "
+         "and herbivores are similar when their mass is accounted for. Therefore, it "
+         "can be argued that herbivores lost more species because they had more members who "
+         "were larger, not because of their diet.\n\n"
+         "However, there must be a sufficient number of species per weight group for such "
+         "an analysis to have meaningful results. This is why the heatmap cells have to exceed "
+         "a minimum number of species to show up on the plot. This number can be adjusted using "
+         "the slider on the sidebar, hiding the cells with an insufficient number of species."
+)
 grid = rate_table(df, "mass_bin", "diet_type", min_species=min_species)
 counts = count_table(df, "mass_bin", "diet_type")
 show(plot_rate_heatmap(grid, counts, "Extinction rate by body mass and diet"))
 st.caption(f"Blank cells: fewer than {min_species} species. Diet type = "
-           "main food source if it makes up more than 50% of the diet.")
+           "main food source if it makes up more than 50% of the diet [3].")
 
 # ---- 4. Unexpected losses --------------------------------------------------
 st.header("4. Who lost more than their size explains?")
+st.write("Unlike previous analyses, the aim of this plot is to see which groups of "
+         "species became extinct more or less than their size would predict. Each species "
+         "is attributed with the expected extinction rate of its mass bin; and adding these "
+         "up per group gives the number of expected extinctions per group. Bars show observed "
+         " divided by expected extinctions on a log scale. Ratios can be misleading for groups "
+         "with small numbers of species, so the minimum species per group slider is useful. "
+         "It is possible to compare by mammal order, island status, and diet. \n\n"
+         "Results show that species living on isolated islands went extinct much more often "
+         "than the baseline of their mass bins, while species living on mainland went extinct "
+         "less than expected. This is consistent with the second wave of extinction mentioned "
+         "earlier in the analysis where human settlers hunted island megafauna to extinction. "
+         "Additionally, results once again highlight the extinction rate similarity between "
+         "carnivores and herbivores. \n\n"
+         "For n=25, the group with the biggest unexpected extinction ratio is Diprotodontia, which "
+         "include species of kangaroos, koalas, wombats, and possums (Australia's lost megafauna). "
+)
 choice = st.selectbox("Compare by", list(ANOMALY_GROUPS))
 group_col = ANOMALY_GROUPS[choice]
 anomaly = anomaly_by_group(df, group_col, min_species=min_species)
@@ -171,14 +197,14 @@ st.markdown(
     "2. Johnson, C. N. *Past and future decline and extinction of "
     "species*. The Royal Society. https://royalsociety.org/news-resources/"
     "projects/biodiversity/decline-and-extinction/\n"
-    "3. Martin, P. S. (1967). Prehistoric overkill. In P. S. Martin & "
+    "3. Pineda-Munoz, S. & Alroy, J. (2014). Dietary characterization of "
+    "terrestrial mammals. *Proceedings of the Royal Society B*, 281(1789), "
+    "20141173. https://doi.org/10.1098/rspb.2014.1173\n"
+    "4. Martin, P. S. (1967). Prehistoric overkill. In P. S. Martin & "
     "H. E. Wright (Eds.), *Pleistocene Extinctions: The Search for a "
     "Cause*. Yale University Press.\n"
-    "4. Owen-Smith, R. N. (1988). *Megaherbivores: The Influence of Very "
+    "5. Owen-Smith, R. N. (1988). *Megaherbivores: The Influence of Very "
     "Large Body Size on Ecology*. Cambridge University Press.\n"
-    "5. Pineda-Munoz, S. & Alroy, J. (2014). Dietary characterization of "
-    "terrestrial mammals. *Proceedings of the Royal Society B*, 281, "
-    "20141173. https://doi.org/10.1098/rspb.2014.1173\n"
     "6. Faurby, S. et al. (2018). PHYLACINE 1.2: The Phylogenetic Atlas of "
     "Mammal Macroecology. *Ecology*, 99, 2626."
 )
