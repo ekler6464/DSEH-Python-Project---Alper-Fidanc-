@@ -99,33 +99,36 @@ def plot_rate_heatmap(grid, counts, title, xlabel="Diet", ylabel="Body mass"):
 
 
 def plot_anomaly(anomaly, title, ylabel="Order"):
-    """Bar chart of observed minus size-expected extinctions per group.
+    """Bar chart of observed / size-expected extinctions per group.
 
-    Red bars: more extinctions than body size predicts.
-    Blue bars: fewer extinctions than body size predicts.
+    Red: more extinctions than body size predicts. Blue: fewer.
+    Groups with no extinctions are left out.
 
     Parameters
     ----------
     anomaly : pandas.DataFrame
-        Output of anomaly_by_group(), with a "difference" column.
+        Output of anomaly_by_group(), with a "ratio" column.
     title : str
         Chart title.
     ylabel : str, optional
-        Label of the y-axis (what the groups are). Default "Order".
+        Label of the y-axis. Default "Order".
 
     Returns
     -------
     matplotlib.figure.Figure
         The finished chart.
     """
-    data = anomaly.sort_values("difference")
-    colors = ["red" if d > 0 else "blue" for d in data["difference"]]
+    data = anomaly[anomaly["observed"] > 0].sort_values("ratio")
+    colors = ["red" if r > 1 else "blue" for r in data["ratio"]]
 
     fig, ax = plt.subplots()
-    ax.barh(data.index.astype(str), data["difference"], color=colors)
-    ax.axvline(0, color="black")
+    bars = ax.barh(data.index.astype(str), data["ratio"] - 1, left=1, color=colors)
+    ax.bar_label(bars, labels=[f"x{r:.2f}" for r in data["ratio"]])
+    ax.set_xscale("log")
+    ax.set_xticks([])
+    ax.margins(x=0.15)
     ax.set_title(title)
-    ax.set_xlabel("Observed minus expected extinctions (number of species)")
+    ax.set_xlabel("Observed / expected extinctions (log scale)")
     ax.set_ylabel(ylabel)
     fig.tight_layout()
     return fig
