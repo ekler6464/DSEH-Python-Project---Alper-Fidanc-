@@ -3,63 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from src.loading import MASS_LABELS
-
 THREATENED_CODES = ["CR", "EN", "VU"]
-
-def extinction_rate(df, group_col):
-    """Count species, extinct species and extinction rate per group.
-
-    Parameters
-    ----------
-    df : pandas.DataFrame
-        Cleaned trait table from clean_traits().
-    group_col : str
-        Name of the column to group by, e.g. "mass_bin" or "diet_type".
-
-    Returns
-    -------
-    pandas.DataFrame
-        One row per group, with the columns n_species (number of
-        species), n_extinct (number of extinct species) and rate
-        (share of species that are extinct, from 0 to 1).
-    """
-    return df.groupby(group_col, observed=True)["is_extinct"].agg(
-        n_species="size",
-        n_extinct="sum",
-        rate="mean",
-    )
-
-
-def rate_table(df, row_col, col_col, min_species=10):
-    """Extinction rate for every combination of two columns.
-
-    Cells with fewer than min_species species are set to NaN,
-    because rates based on very few species are not meaningful.
-
-    Parameters
-    ----------
-    df : pandas.DataFrame
-        Cleaned trait table from clean_traits().
-    row_col : str
-        Column whose values become the rows, e.g. "mass_bin".
-    col_col : str
-        Column whose values become the columns, e.g. "diet_type".
-    min_species : int, optional
-        Minimum number of species for a cell to be shown. Default 10.
-
-    Returns
-    -------
-    pandas.DataFrame
-        Grid of extinction rates (0 to 1), with NaN for small cells.
-    """
-    rates = df.pivot_table(index=row_col, columns=col_col,
-                           values="is_extinct", aggfunc="mean",
-                           observed=True)
-    counts = df.pivot_table(index=row_col, columns=col_col,
-                            values="is_extinct", aggfunc="size",
-                            observed=True)
-    return rates.where(counts >= min_species)
 
 
 def anomaly_by_group(df, group_col="Order.1.2", min_species=20):
@@ -180,13 +124,23 @@ def fauna_by_period(df):
     return pd.concat(parts, ignore_index=True)
 
 
-def share_remaining(fauna):
-    """Share of each size class still present at each point in time.
+def share_remaining(df):
+    """Share of each size class still present at four points in time.
+
+    First period: all species known from the last ~130,000 years. 1500 CE:
+    without species extinct before 1500. Today: without any extinct
+    species. Future: a scenario in which today's threatened species
+    are lost.
+
+    "First period" is all known mammals from the last 130_000 years.
+    "1500 CE" excludes species which were extinct prehistorically.
+    "Today" excludes all extinct species.
+    "Future": hypothetical scenario which excludes threatened species from "Today".
 
     Parameters
     ----------
-    fauna : pandas.DataFrame
-        Output of fauna_by_period().
+    df : pandas.DataFrame
+        Cleaned trait table from clean_traits().
 
     Returns
     -------
@@ -194,8 +148,44 @@ def share_remaining(fauna):
         One row per period, one column per mass bin. Values are the
         number of species relative to the first period (1.0 = 100%).
     """
-    counts = fauna.pivot_table(index="period", columns="mass_bin",
-                               values="log_mass", aggfunc="size",
-                               observed=True, sort=False)
-    counts = counts.reindex(columns=MASS_LABELS)
-    return counts / counts.iloc[0]
+    alive = ["Threatened", "Not Threatened", "Data Deficient"]
+    safe = ["Not Threatened", "Data Deficient"]
+
+    all_species = df["mass_bin"].value_counts(sort=False)
+    in_1500 = df[df["status_group"] != "Prehistoric Extinct"]["mass_bin"].value_counts(sort=False)
+    today = df[df["status_group"].isin(alive)]["mass_bin"].value_counts(sort=False)
+    future = df[df["status_group"].isin(safe)]["mass_bin"].value_counts(sort=False)
+
+    counts = pd.DataFrame([all_species, in_1500, today, future],
+                          index=["All species\n(since ~130,000 years ago)",
+                                 "1500 CE", "Today",
+                                 "Future?\n(threatened lost)"])
+    return counts / all_species
+
+
+def rate_table(df, row_col, col_col, min_species=10):
+    """Extinction rate for every combination of two columns.
+
+    Cells with fewer than min_species species are set to NaN,
+    because rates based on very few species are not meaningful.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Cleaned trait table from clean_traits().
+    row_col : str
+        Column whose values become the rows, e.g. "mass_bin".
+    col_col : str
+        Column whose values become the columns, e.g. "diet_type".
+    min_species : int, optional
+        Minimum number of species for a cell to be shown. Default 10.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Grid of extinction rates (0 to 1), with NaN for small cells.
+    """
+    rates = df.pivot_table(index=row_col, columns=col_col,
+                           values="is_extinct", aggfunc="mean",
+                           observed=True)
+    return rates.where(count_table(df, row_col, col_col) >= min_species)
